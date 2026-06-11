@@ -1,52 +1,69 @@
-# 🎬 SyncWatch
+# 🎥 SyncWatch v2: The Secure Monolith
 
-SyncWatch is a real-time, full-stack application that allows users to watch local video files together in perfect synchronization. It features a built-in chat system and a Peer-to-Peer (P2P) WebRTC video calling interface, allowing you to see and talk to your friends while watching a movie.
+SyncWatch is a real-time, full-stack application designed to allow users to watch local video files together in perfect synchronization. Originally a lightweight P2P prototype, v2 has been completely re-architected into a hardened, database-backed Spring Boot monolith featuring enterprise-grade security, robust WebSocket management, and a unified React interface.
 
-## ✨ Current Features (v1.0 Prototype)
-* **Real-Time Video Synchronization:** If one person pauses, plays, or scrubs the timeline, the video instantly syncs for everyone in the room.
-* **P2P WebRTC Video & Audio Calling:** Live camera and microphone feeds routed directly browser-to-browser with zero backend media bottleneck.
-* **Live Chat Room:** Integrated text chat powered by STOMP WebSockets.
-* **Mobile-Responsive UI:** Built-in safeguards for mobile autoplay policies, responsive camera toggles, and seamless fullscreen mode.
-* **Zero-Lag Backend:** Spring Boot acts entirely as a lightweight signaling and matchmaking server, ensuring low latency.
+## ✨ Key Features
+
+* **🔒 Stateless Authentication:** Comprehensive user registration and login system secured by Spring Security 6, utilizing auto-expiring JSON Web Tokens (JWT).
+* **🛑 Session Management (The Room Bouncer):** Server-side connection tracking via Spring WebSocket events that strictly limits rooms to a maximum of two users, mitigating WebRTC collisions.
+* **⚡ Bulletproof P2P WebRTC Video:** Live camera and microphone feeds routed directly browser-to-browser. Enhanced with an intelligent ICE Candidate Queueing System to eliminate STUN server race conditions.
+* **⏱️ Real-Time Synchronization & Chat:** Isolated STOMP WebSocket topics ensure that any timeline interactions (pause, play, scrub) are instantly synchronized within the room, accompanied by an integrated real-time chat functionality for seamless communication.
+* **📦 Unified Deployment:** The React Vite build is compiled directly into the Spring Boot static directory, enabling the entire full-stack application to be served and routed from a single port.
 
 ## 🛠️ Tech Stack
+
 **Frontend:**
-* React (Vite)
-* WebRTC API (STUN integration for P2P media)
+* React.js (Vite)
+* WebRTC API (Google STUN integration)
 * SockJS & STOMP.js (WebSocket client)
 
 **Backend:**
-* Java & Spring Boot
+* Java 17 & Spring Boot 3
+* Spring Security 6 (JWT Filter Chain)
+* Spring Data JPA & Hibernate
+* MySQL Database
 * Spring WebSocket & STOMP Messaging
-* Plain-text JSON signaling (No heavy media servers required)
 
 ## 🚀 Getting Started
 
-### Prerequisites
-* Node.js & npm
-* Java 17+ & Maven
-* [Ngrok](https://ngrok.com/) (For testing WebRTC P2P connections across different networks)
+### 📋 Prerequisites
+Ensure you have the following installed on your local environment:
+* **Java 17+** & **Maven**
+* **Node.js** & **npm**
+* **MySQL Server** (Running locally on port 3306)
+* **Ngrok** (For P2P network testing)
 
-### 1. Run the Spring Boot Backend
-Navigate to the backend directory and start the Spring Boot application:
+### 1️⃣ Database & Environment Setup
+Create a local MySQL database named `syncwatch`.
+Secure your application by providing database credentials and a JWT secret via your system's Environment Variables before initiating the backend:
+* `DB_PASSWORD` = Your local MySQL root password
+* `JWT_SECRET` = A secure, long hex string (e.g., a 256-bit cryptographic secret)
+
+### 2️⃣ The Unified Build Process
+SyncWatch v2 operates as a single fused application. Follow these steps to build the unified deployment:
+
+1. Navigate to your React frontend directory and generate the production build:
+   ```bash
+   npm run build
+   ```
+2. Copy the contents of the generated `/dist` folder.
+3. Paste the contents into the Spring Boot backend directory at `src/main/resources/static/` (Create the `static` folder if it does not already exist).
+
+### 3️⃣ Run the Server
+Initialize the Spring Boot application using your preferred IDE or via Maven:
+
 ```bash
 ./mvnw spring-boot:run
 ```
-*The WebSocket server will start on `http://localhost:8080/ws`.*
+The full-stack application (UI, REST API, and WebSockets) is now operational at `http://localhost:8080`.
 
-### 2. Run the React Frontend
-Navigate to the frontend directory, install dependencies, and start the Vite development server:
-```bash
-npm install
-npm run dev
-```
+### 4️⃣ Testing with Collaborators (Ngrok)
+To facilitate a WebRTC P2P connection with an external user, establish a secure tunnel to your local port 8080:
 
-### 3. Testing with Friends (Ngrok)
-Because WebRTC requires secure contexts and actual network routing, the best way to test with a friend is to tunnel your local Spring Boot server using Ngrok:
 ```bash
 ngrok http 8080
 ```
-*Update your React WebSocket connection string to use the Ngrok `https://...` URL, build the React app, and place the compiled static files into the Spring Boot `/static` folder.*
+Share the generated `https://...` Ngrok URL with your collaborator. The application utilizes relative routing, ensuring CORS and WebSockets automatically adapt to the Ngrok domain.
 
-Built by:
-* **Abhijeet Soni** - github.com/abhijeetsonii
+---
+*Built by Abhijeet Soni*
